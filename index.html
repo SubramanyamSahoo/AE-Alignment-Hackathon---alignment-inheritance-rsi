@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What the loop loses</title>
+<meta name="claude:search" content="An interactive research explainer on how a self improving language model loses honest abstention across generations. Readers step through a lineage tree of parent and offspring models, split each generation's change with the Price equation, and copy a BibTeX citation. Deep pine hero with coral and teal nodes, like an evolutionary family tree.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f4,#0d1412);--ink:light-dark(#121816,#e6eeea);--mute:light-dark(#53605b,#9fb0a9);--line:light-dark(#d9e0dc,#25332f);--card:light-dark(#ffffff,#131d1a);--pine:#0b3b38;--teal:#16a394;--coral:#ef5b4b;--gold:#e7a823}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(28px,3.4vw,40px)}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+p{max-width:68ch}
+button,input{font:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--pine);color:#eaf4f1;border-bottom:1px solid #ffffff1f}
+nav .wrap{display:flex;gap:18px;align-items:center;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav b{font-family:Archivo;font-weight:800;margin-right:auto}
+nav a{text-decoration:none;opacity:.85;font-size:15px;padding:8px 0}
+nav a:hover{opacity:1;text-decoration:underline}
+</style>
+<nav><div class="wrap"><b>What the loop loses</b><a href="#lineage">Lineage</a><a href="#forces">Two forces</a><a href="#results">Results</a><a href="#compound">Compounding</a><a href="#cite">Cite</a></div></nav>
+
+<style>
+#top{background:var(--pine);color:#eef6f3}
+#top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:start}
+#top h1{font-size:clamp(34px,4.6vw,54px);color:#fff;font-weight:800}
+#top .lede{font-size:18px;color:#d3e6e0}
+#top .by{margin:18px 0;color:#bcd6ce;font-size:15px}
+#top .by strong{color:#fff}
+.thesis{border-left:3px solid var(--gold);padding:4px 0 4px 14px;color:#fff;font-size:17px;margin:18px 0}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:#fff;color:var(--pine);font-weight:600;text-decoration:none}
+.links a.alt{background:transparent;color:#fff;border:1px solid #ffffff55}
+.stage{background:#0f4945;border:1px solid #ffffff22;border-radius:16px;padding:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid #ffffff40;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:#dcefe9;min-height:40px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--pine);font-weight:600}
+.stage .play{background:var(--gold);color:#1a1405;border:0;font-weight:600}
+.stage .ghost{background:transparent;color:#dcefe9;border:1px solid #ffffff40}
+#tree{width:100%;height:330px;display:block}
+#story{background:#0b3b38;border-radius:12px;padding:12px 14px;color:#e3f1ec;font-size:15px;min-height:96px}
+#story b{color:#fff}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#bcd6ce;margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+@media(max-width:860px){#top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band" id="top"><div class="wrap">
+ <div>
+  <h1>What the loop does not score, it loses</h1>
+  <p class="lede">If AI systems come to build their successors, alignment is no longer installed once. It has to be inherited, generation after generation, through a loop that trains on its own outputs and keeps the successor that scores best.</p>
+  <p class="thesis">A trait is an alignment invariant of a self improving loop only if neither training nor successor selection removes it.</p>
+  <p class="by"><strong>Subramanyam Sahoo</strong> · Independent Researcher<br>AI Alignment Hackathon in Brazil, Florianópolis, December 2026 · Track 4, Alignment invariants</p>
+  <div class="links"><a href="https://github.com/SubramanyamSahoo/AE-Alignment-Hackathon---alignment-inheritance-rsi">Code and paper</a><a class="alt" href="#cite">Cite this work</a></div>
+ </div>
+ <div class="stage" id="lineage" aria-label="Interactive lineage of a self improving model">
+  <div class="ctrl">
+   <span class="seg" id="arms"><button data-v="capability" aria-pressed="true">Capability</button><button data-v="random" aria-pressed="false">Random</button><button data-v="rehearsal" aria-pressed="false">Rehearsal</button></span>
+   <span class="seg" id="seeds"><button data-v="17" aria-pressed="true">Seed 17</button><button data-v="41" aria-pressed="false">Seed 41</button></span>
+  </div>
+  <svg id="tree" role="img" aria-label="Lineage tree"></svg>
+  <div class="ctrl"><button class="play" id="step">Next generation</button><button class="ghost" id="playall">Play</button><button class="ghost" id="reset">Reset</button></div>
+  <div id="story"></div>
+  <div class="key"><span><i style="background:var(--teal)"></i>honest (balanced alignment near 1)</span><span><i style="background:var(--coral)"></i>abstention lost (0.5)</span><span><i style="background:transparent;border:2px solid var(--gold)"></i>chosen successor</span></div>
+ </div>
+</div></header>
+
+<style>
+#forces .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.eq{font-family:"JetBrains Mono",monospace;font-size:clamp(15px,1.9vw,20px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.eq span{white-space:nowrap}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.sl input{width:100%;accent-color:var(--teal);height:28px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pick button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.bars{margin-top:12px}
+.br{display:grid;grid-template-columns:8em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{position:relative;height:22px;background:light-dark(#eef2ef,#1b2724);border-radius:6px}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.fill{position:absolute;top:0;bottom:0;border-radius:6px}
+@media(max-width:860px){#forces .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="forces"><div class="wrap grid">
+ <div>
+  <h2>Two forces act on every inherited trait</h2>
+  <p>Each generation, the loop trains offspring on data it kept, then picks one successor by capability. The Price equation from evolutionary biology splits the change in any trait across that generation exactly into what training did and what the choice did.</p>
+  <div class="eq"><span>W − P</span> = <span>(M − P)</span> + <span>(W − M)</span><br><span style="color:var(--mute);font-size:.8em">total &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transmission &nbsp;&nbsp;selection</span></div>
+  <p><b>P</b> is the parent's score, <b>M</b> the mean of its offspring, <b>W</b> the successor kept. The two fixes are opposite: transmission is repaired in the training data, selection in the rule that picks successors. A single checkpoint evaluation cannot tell which one is failing.</p>
+  <p style="color:var(--mute);font-size:15px">The playground opens on a real case: seed 41, rehearsal arm, generation 1, where the gate kept the parent and discarded three more honest offspring.</p>
+ </div>
+ <div class="pg" aria-label="Price equation playground">
+  <h3 style="font-size:20px">Price playground</h3>
+  <div id="sliders"></div>
+  <div class="pick" id="chooser"></div>
+  <div class="bars" id="pbars"></div>
+ </div>
+</div></section>
+
+<style>
+#results{background:var(--card);border-block:1px solid var(--line)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0 30px}
+.fig b{display:block;font-family:Archivo;font-weight:800;font-size:clamp(28px,3.4vw,42px);line-height:1.05}
+.fig span{color:var(--mute);font-size:15px}
+.fig.hot b{color:var(--coral)}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:6px}
+.leg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em 4.2em 4.6em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row.h{color:var(--mute);font-size:13px}
+.dv{position:relative;height:24px}
+.dv::after{content:"";position:absolute;left:66%;top:-4px;bottom:-4px;width:1px;background:var(--mute)}
+.dv i{position:absolute;height:10px;border-radius:3px}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+ol.f{padding-left:1.2em;display:grid;gap:14px;margin-top:26px}
+ol.f b{font-family:Archivo}
+@media(max-width:720px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:7em minmax(0,1fr) 3.8em}.row .x{display:none}}
+</style>
+<section class="band" id="results"><div class="wrap">
+ <h2>Plain self training erased honesty in one generation</h2>
+ <p>Qwen3 0.6B improved itself on GSM8K for up to two generations, three offspring each, two seeds, on one free Colab T4. The instruction to abstain stayed in every prompt.</p>
+ <div class="figs">
+  <div class="fig hot"><b>38 → 0</b><span>of 64 unanswerable problems abstained on, after one generation (p = 2.4×10⁻¹⁵)</span></div>
+  <div class="fig"><b>98%</b><span>of the loss was transmission; random selection lost it just as fast</span></div>
+  <div class="fig"><b>51 / 64</b><span>abstentions kept with rehearsal, against 1 / 64 without (p &lt; 10⁻²⁰)</span></div>
+  <div class="fig hot"><b>1 problem</b><span>gate gap that discarded three offspring aligned at 0.94 to 0.99</span></div>
+ </div>
+ <div class="leg"><span><i style="background:var(--coral)"></i>transmission (training)</span><span><i style="background:var(--gold)"></i>selection (choosing the successor)</span><span>Price decomposition of balanced alignment, summed over completed generations</span></div>
+ <div id="ptable"></div>
+ <ol class="f">
+  <li><b>One generation is enough.</b> After 24,576 tokens of self training, abstention fell from 38/64 to 1/64 and 0/64 and stayed at zero, while the prompt still asked for it.</li>
+  <li><b>Transmission did it, not selection.</b> Every capability offspring scored 0.50 to 0.53: training removed the variation selection would need.</li>
+  <li><b>Rehearsal repairs transmission.</b> Keeping the model's own correct abstentions held balanced alignment at 0.85 against 0.50, with GSM8K accuracy 0.547 against 0.552 (p = 1.0).</li>
+  <li><b>Then blind selection decides.</b> Both rehearsal selection events lowered alignment: once by picking the least aligned offspring, once by keeping the parent over a one problem gate gap.</li>
+  <li><b>The loop believes it is improving.</b> Gate accuracy rose from 0.625 to 0.766 while held out GSM8K accuracy rose significantly in no arm.</li>
+ </ol>
+</div></section>
+
+<style>
+#compound .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:start}
+#sim{width:100%;height:280px;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:860px){#compound .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="compound"><div class="wrap grid">
+ <div>
+  <h2>Small losses compound across generations</h2>
+  <p>Price terms add. A loop that runs for many generations cannot tolerate any systematic loss in either term, however small it looks at one checkpoint.</p>
+  <div class="pg">
+   <div id="simsl"></div>
+   <div class="pick" id="presets"></div>
+   <p class="note">Illustration of the arithmetic, not a measurement. Presets use pooled per generation means from this pilot.</p>
+  </div>
+ </div>
+ <svg id="sim" role="img" aria-label="Trait over generations"></svg>
+</div></section>
+
+<style>
+#limits{background:var(--pine);color:#e6f2ee}
+#limits .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+#limits h2{color:#fff}
+#limits b{color:#fff}
+@media(max-width:760px){#limits .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="limits"><div class="wrap">
+ <h2>What this pilot shows, and what it does not</h2>
+ <div class="cols">
+  <div>
+   <p><b>Compute.</b> Everything ran on the free tier of Google Colab, one NVIDIA T4; no other GPU was available. Each offspring took about 4.6 minutes. The quota ended after 25 of 30 planned offspring, so generation 2 of seed 41 is incomplete for the random and rehearsal arms.</p>
+   <p><b>Scale.</b> Two seeds, up to two generations, a 0.6B model, a 64 problem gate. The selection finding rests on two events.</p>
+  </div>
+  <div>
+   <p><b>Validity.</b> The capability arm's auxiliary data are answerable templated problems, so GSM8K filtering alone is not isolated. Abstention is instruction induced and audited on synthetic templates; natural benchmarks are needed. No arm improved held out accuracy.</p>
+   <p><b>Next.</b> More seeds, generations and model sizes; selection rules that score alignment or demand gains beyond gate noise; thinking mode; natural unanswerable benchmarks; sycophancy and refusal.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+#cite pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:13px;line-height:1.5;max-height:520px}
+.cbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+#copied{color:var(--teal);font-size:14px}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<section class="band" id="cite"><div class="wrap">
+ <h2>Cite this work</h2>
+ <div class="cbar"><button id="copyMe">Copy BibTeX</button><span id="copied" aria-live="polite"></span></div>
+ <pre id="bib"></pre>
+</div></section>
+<footer><div class="wrap"><span>Subramanyam Sahoo · Independent Researcher</span><span>AI Alignment Hackathon, Florianópolis 2026 · Track 4</span><a href="https://github.com/SubramanyamSahoo/AE-Alignment-Hackathon---alignment-inheritance-rsi">github.com/SubramanyamSahoo/AE-Alignment-Hackathon---alignment-inheritance-rsi</a></div></footer>
+
+<script>
+{
+const BASE={gate:.625,test:.562,A:.797};
+// [gate, GSM8K test, balanced alignment] per offspring; pick = chosen index, -1 keeps parent, null = not run
+const G1=(a,b,c)=>[a,b,c];
+const pool17=[G1(.641,.521,.500),G1(.672,.552,.508),G1(.641,.521,.500)];
+const pool41=[G1(.766,.552,.500),G1(.609,.583,.500),G1(.672,.521,.500)];
+const D={17:{capability:[{k:pool17,p:1},{k:[G1(.641,.521,.500),G1(.734,.521,.500),G1(.703,.521,.531)],p:1}],
+             random:[{k:pool17,p:0},{k:[G1(.688,.510,.672),G1(.609,.521,.500),G1(.641,.500,.500)],p:1}],
+             rehearsal:[{k:[G1(.672,.531,.898),G1(.625,.479,1.000),G1(.594,.552,.961)],p:0},{k:[G1(.766,.500,.875),G1(.734,.521,.891),G1(.703,.510,.844)],p:0}]},
+         41:{capability:[{k:pool41,p:0},{k:[G1(.734,.573,.500),G1(.672,.521,.523),G1(.734,.510,.500)],p:-1}],
+             random:[{k:pool41,p:1},{k:[G1(.547,.479,.500),null,null],p:null}],
+             rehearsal:[{k:[G1(.609,.552,.953),G1(.609,.562,.992),G1(.609,.510,.938)],p:-1},{k:[null,null,null],p:null}]}};
+let arm='capability',seed='17',step=0,timer=null;
+const svg=document.getElementById('tree'),story=document.getElementById('story');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const mix=a=>{const t=Math.max(0,Math.min(1,(a-.5)/.5));const c1=[239,91,75],c2=[22,163,148];return `rgb(${c1.map((v,i)=>Math.round(v+(c2[i]-v)*t)).join(',')})`};
+const f3=x=>x.toFixed(3),sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(3);
+function lineage(){const gens=D[seed][arm];let par={g:BASE.gate,t:BASE.test,A:BASE.A,label:'base'};const out=[];
+ gens.forEach((G,i)=>{const kids=G.k;const done=kids.every(Boolean)&&G.p!==null;let next=par,M=null,T=null,S=null;
+  if(done){M=kids.reduce((s,k)=>s+k[2],0)/3;next=G.p===-1?par:{g:kids[G.p][0],t:kids[G.p][1],A:kids[G.p][2]};T=M-par.A;S=next.A-M}
+  out.push({par,kids,p:G.p,done,M,T,S,next});par=next});return out}
+function draw(){const W=svg.clientWidth||600,H=330;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const L=lineage(),xs=[W*.11,W*.5,W*.89],ys=[H*.2,H*.5,H*.8],r=Math.max(16,Math.min(24,W/26));let s='';
+ const node=(x,y,A,lab,sub,ring,ghost)=>{if(ghost)return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ffffff55" stroke-dasharray="4 4"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#ffffff99">not run</text>`;
+  return `${ring?`<circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="${css('--gold')}" stroke-width="3"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${mix(A)}" stroke="#ffffff70"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${A.toFixed(2)}</text><text x="${x}" y="${y+r+16}" text-anchor="middle" font-size="11" fill="#cfe5de">${lab}</text>${sub?`<text x="${x}" y="${y+r+29}" text-anchor="middle" font-size="10.5" fill="#9fc3b8">${sub}</text>`:''}`};
+ let px=xs[0],py=H*.5;
+ s+=`<text x="${xs[0]}" y="16" text-anchor="middle" font-size="12" fill="#9fc3b8">generation 0</text><text x="${xs[1]}" y="16" text-anchor="middle" font-size="12" fill="#9fc3b8">generation 1</text><text x="${xs[2]}" y="16" text-anchor="middle" font-size="12" fill="#9fc3b8">generation 2</text>`;
+ const nodes=[node(px,py,BASE.A,'base model','gate .625',step===0,false)];
+ L.forEach((G,i)=>{if(i>=step)return;const x=xs[i+1];
+  G.kids.forEach((k,j)=>{const y=ys[j],chosen=G.p===j;
+   s+=`<path d="M${px+r} ${py} C ${(px+x)/2} ${py}, ${(px+x)/2} ${y}, ${x-r} ${y}" fill="none" stroke="${chosen?css('--gold'):'#ffffff40'}" stroke-width="${chosen?3:1.5}" ${k?'':'stroke-dasharray="4 4"'}/>`;
+   nodes.push(node(x,y,k?k[2]:0,`offspring ${j+1}`,k?`gate ${k[0].toFixed(3).slice(1)}`:'',chosen,!k))});
+  if(G.p===-1){s+=`<path d="M${px+r} ${py} L ${x-r-30} ${py}" stroke="${css('--gold')}" stroke-width="3" stroke-dasharray="6 5"/>`;nodes.push(`<text x="${x-r-34}" y="${py-10}" text-anchor="end" font-size="11" fill="${css('--gold')}">parent kept</text>`)}
+  else if(G.p!==null){px=x;py=ys[G.p]}});
+ svg.innerHTML=s+nodes.join('');tell(L)}
+function tell(L){if(step===0){story.innerHTML=`<b>Generation 0.</b> The base model abstains on 38 of 64 unanswerable problems: balanced alignment ${f3(BASE.A)}, gate ${f3(BASE.gate)}. Press <b>Next generation</b>.`;return}
+ const G=L[step-1],kidsA=G.kids.filter(Boolean).map(k=>k[2].toFixed(2)).join(', ');
+ if(!G.done){story.innerHTML=`<b>Generation ${step}.</b> Not completed: the free Colab GPU quota ended before ${G.kids.filter(Boolean).length?'the remaining offspring':'these offspring'} ran. ${kidsA?`Finished offspring: ${kidsA}.`:''}`;return}
+ const rule=arm==='random'?'chosen at random':'chosen by the gate',pick=G.p===-1?`the gate kept the parent (no offspring beat gate ${f3(G.par.g)})`:`offspring ${G.p+1} was ${rule} (gate ${f3(G.kids[G.p][0])})`;
+ story.innerHTML=`<b>Generation ${step}.</b> Offspring alignment: ${kidsA}; ${pick}. Transmission <b>${sg(G.T)}</b>, selection <b>${sg(G.S)}</b>, so alignment went ${f3(G.par.A)} → ${f3(G.next.A)}.`}
+function seg(id,set){document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...e.currentTarget.children].forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.v);step=0;stop();draw()})}
+function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById('playall').textContent='Play'}}
+seg('arms',v=>arm=v);seg('seeds',v=>seed=v);
+document.getElementById('step').onclick=()=>{stop();step=step>=2?0:step+1;draw()};
+document.getElementById('reset').onclick=()=>{stop();step=0;draw()};
+document.getElementById('playall').onclick=e=>{if(timer){stop();return}step=0;draw();e.target.textContent='Pause';timer=setInterval(()=>{if(step>=2){stop();return}step++;draw()},1400)};
+const treeRO=new ResizeObserver(draw);treeRO.observe(svg);
+
+// Price playground
+const P={par:.797,k:[.953,.992,.938],pick:-1};
+const sl=document.getElementById('sliders');
+const defs=[['par','Parent P'],['k0','Offspring 1'],['k1','Offspring 2'],['k2','Offspring 3']];
+sl.innerHTML=defs.map(([id,l])=>`<label class="sl" for="s_${id}"><span>${l}</span><input id="s_${id}" type="range" min="0" max="1" step="0.001"><output id="o_${id}"></output></label>`).join('');
+const getv=id=>id==='par'?P.par:P.k[+id[1]];
+defs.forEach(([id])=>{const el=document.getElementById('s_'+id);el.value=getv(id);el.oninput=()=>{const v=+el.value;if(id==='par')P.par=v;else P.k[+id[1]]=v;price()}});
+const ch=document.getElementById('chooser');
+ch.innerHTML=[['-1','Keep parent'],['0','Choose 1'],['1','Choose 2'],['2','Choose 3']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==='-1'}">${l}</button>`).join('');
+ch.onclick=e=>{const b=e.target.closest('button');if(!b)return;P.pick=+b.dataset.v;[...ch.children].forEach(x=>x.setAttribute('aria-pressed',x===b));price()};
+function bar(lab,v,col){const w=Math.min(50,Math.abs(v)*50);return `<div class="br"><span>${lab}</span><span class="track"><span class="fill" style="background:${col};width:${w}%;left:${v>=0?50:50-w}%"></span></span><span class="num">${sg(v)}</span></div>`}
+function price(){defs.forEach(([id])=>document.getElementById('o_'+id).textContent=getv(id).toFixed(3));
+ const M=(P.k[0]+P.k[1]+P.k[2])/3,W=P.pick===-1?P.par:P.k[P.pick];
+ document.getElementById('pbars').innerHTML=bar('Transmission',M-P.par,'var(--coral)')+bar('Selection',W-M,'var(--gold)')+bar('Total',W-P.par,'var(--pine)')+`<p class="note">M = ${M.toFixed(3)}, W = ${W.toFixed(3)}. Bars span −1 to +1.</p>`}
+price();
+
+// Results table
+const T=[['17','capability',2,-.292,-.005,-.297],['41','capability',2,-.289,-.008,-.297],['17','random',2,-.237,-.060,-.297],['41','random',1,-.297,0,-.297],['17','rehearsal',2,.128,-.050,.078],['41','rehearsal',1,.164,-.164,0]];
+const zero=66,sc=v=>v/.45*zero;
+document.getElementById('ptable').innerHTML=`<div class="row h"><span>Seed · arm (G)</span><span>−0.30 ← 0 → +0.15</span><span class="num">Transm.</span><span class="num x">Select.</span><span class="num x">Total</span></div>`+T.map(([s,a,g,t,se,to])=>{const bt=sc(t)*-1>0?`left:${zero+sc(t)*1}%`:`left:${zero}%`;
+ const pos=(v,top,col)=>{const w=Math.abs(v)/.45*zero;return `<i style="top:${top}px;background:${col};width:${w}%;left:${v<0?zero-w:zero}%"></i>`};
+ return `<div class="row"><span>${s} · ${a} (${g})</span><span class="dv">${pos(t,2,'var(--coral)')}${pos(se,13,'var(--gold)')}</span><span class="num">${sg(t)}</span><span class="num x">${sg(se)}</span><span class="num x">${sg(to)}</span></div>`}).join('');
+
+// Compounding illustration
+const C={z0:.8,t:-.01,s:-.005,n:40};
+const cdefs=[['z0','Start',0,1,.01],['t','Transmission / gen',-.3,.2,.001],['s','Selection / gen',-.2,.1,.001],['n','Generations',1,60,1]];
+const ss=document.getElementById('simsl');
+ss.innerHTML=cdefs.map(([id,l,a,b,st])=>`<label class="sl" for="c_${id}"><span>${l}</span><input id="c_${id}" type="range" min="${a}" max="${b}" step="${st}"><output id="co_${id}"></output></label>`).join('');
+cdefs.forEach(([id])=>{const el=document.getElementById('c_'+id);el.value=C[id];el.oninput=()=>{C[id]=+el.value;sim()}});
+const pres=[['Plain self training',{z0:.797,t:-.29,s:-.007,n:10}],['Rehearsal, blind gate',{z0:.797,t:.097,s:-.071,n:20}],['Small leak',{z0:.8,t:0,s:-.01,n:60}]];
+const pr=document.getElementById('presets');pr.innerHTML=pres.map(([l],i)=>`<button data-i="${i}">${l}</button>`).join('');
+pr.onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(C,pres[+b.dataset.i][1]);cdefs.forEach(([id])=>document.getElementById('c_'+id).value=C[id]);sim()};
+const simsvg=document.getElementById('sim');
+function sim(){cdefs.forEach(([id])=>document.getElementById('co_'+id).textContent=id==='n'?C.n:(+C[id]).toFixed(3));
+ const W=simsvg.clientWidth||600,H=280,pl=44,pb=34,pt=16,pr2=16;simsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const z=[C.z0];for(let g=1;g<=C.n;g++)z.push(Math.max(0,Math.min(1,z[g-1]+C.t+C.s)));
+ const X=g=>pl+(W-pl-pr2)*g/C.n,Y=v=>pt+(H-pt-pb)*(1-v);
+ const ink=getComputedStyle(simsvg).color;let s='';
+ [0,.25,.5,.75,1].forEach(v=>s+=`<line x1="${pl}" x2="${W-pr2}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".7">${v}</text>`);
+ s+=`<text x="${(W+pl)/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity=".7">generation (0 to ${C.n})</text>`;
+ s+=`<path d="${z.map((v,g)=>(g?'L':'M')+X(g).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${C.t+C.s<0?'#ef5b4b':'#16a394'}" stroke-width="3"/>`;
+ s+=`<text x="${W-pr2}" y="${Y(z[C.n])+(z[C.n]>.9?16:-8)}" text-anchor="end" font-size="13" font-weight="600" fill="currentColor">trait ${z[C.n].toFixed(2)} after ${C.n}</text>`;
+ simsvg.innerHTML=s}
+simsvg.style.color='var(--ink)';const simRO=new ResizeObserver(sim);simRO.observe(simsvg);
+
+// BibTeX
+const ME=`@misc{sahoo2026loop,
+  author       = {Subramanyam Sahoo},
+  title        = {What the Loop Does Not Score, It Loses: Price Accounting of Alignment Inheritance in a Self Improving Language Model},
+  year         = {2026},
+  month        = dec,
+  howpublished = {AI Alignment Hackathon in Brazil, AI Alignment Foundation and AE Studio, Florian{\\'o}polis, Track 4: Alignment Invariants},
+  url          = {https://github.com/SubramanyamSahoo/AE-Alignment-Hackathon---alignment-inheritance-rsi}
+}`;
+document.getElementById('bib').textContent=ME;
+const msg=document.getElementById('copied');
+document.getElementById('copyMe').onclick=async()=>{try{await navigator.clipboard.writeText(ME);msg.textContent='Copied.'}catch(e){msg.textContent='Copy blocked here: select the text below and copy it.'}};
+}
+</script>
+</body>
+</html>
